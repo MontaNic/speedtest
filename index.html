@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test fibra</title>
+<meta name="claude:search" content="Test di velocità della connessione internet: misura ping, jitter, download e upload in Mbps usando i server Cloudflare. Un grande tachimetro mostra la velocità in tempo reale e uno storico salva le ultime misure nel browser. Simile a Speedtest o Fast.com.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: strumento di misura, asciutto e preciso
+   IDEA: il quadrante di un tester da banco per la fibra
+   PICTURE: un grande tachimetro che si muove dal vivo
+   COLOUR/TYPE: acciaio #d5dbe0, nero, bianco, rosso allarme #e8251a; notte #16191c. Inter Tight + Inter
+   LAYOUT: quadrante dominante, tre letture in fila sotto, storico in tabella */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#202428);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#4d565e,#9aa4ad);--red:#e8251a;--line:light-dark(#b9c1c8,#343a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:900px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 4px;font-weight:700}
+header p{margin:0;color:var(--mut)}
+.dial{background:var(--panel);border-radius:20px;padding:20px;margin-top:20px;box-shadow:0 1px 0 var(--line) inset,0 10px 30px rgb(0 0 0/.12)}
+.fig{position:relative;aspect-ratio:1.35;max-width:520px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.read{position:absolute;left:0;right:0;top:46%;text-align:center}
+.read .big{font-size:clamp(44px,13vw,84px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.read .u{color:var(--mut);font-size:15px}
+.phase{text-align:center;font-weight:600;min-height:1.6em;margin-top:6px}
+button{font:600 18px "Inter Tight",sans-serif;display:block;margin:16px auto 0;min-height:52px;padding:0 40px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.cell{background:var(--panel);border-radius:14px;padding:12px 14px}
+.cell b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cell span{color:var(--mut);font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.info{color:var(--mut);font-size:14px;margin-top:12px;text-align:center}
+</style>
+<div class="band">
+<header><h1>Quanto va la tua fibra</h1><p>Ping, download e upload misurati sui server Cloudflare più vicini.</p></header>
+<div class="dial">
+  <div class="fig"><svg id="g" viewBox="0 0 400 296" aria-hidden="true"></svg>
+    <div class="read"><div class="big" id="val">0</div><div class="u">Mbps</div></div></div>
+  <div class="phase" id="phase">Pronto</div>
+  <button id="go">Avvia test</button>
+</div>
+<div class="grid">
+  <div class="cell"><span>Ping</span><b id="rPing">–</b><span>ms</span></div>
+  <div class="cell"><span>Jitter</span><b id="rJit">–</b><span>ms</span></div>
+  <div class="cell"><span>Download</span><b id="rDl">–</b><span>Mbps</span></div>
+  <div class="cell"><span>Upload</span><b id="rUl">–</b><span>Mbps</span></div>
+</div>
+<div class="info" id="info"></div>
+</div>
+
+<style>
+h2{font-size:22px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:500}
+.empty{color:var(--mut)}
+.tips{color:var(--mut);font-size:14px}
+.link{background:none;color:var(--mut);font:500 14px Inter,sans-serif;padding:0;min-height:44px;margin:4px 0 0;text-decoration:underline}
+</style>
+<div class="band" style="padding-top:0">
+<h2>Ultime misure</h2>
+<div class="scroll"><table><thead><tr><th>Quando</th><th>Ping</th><th>Down</th><th>Up</th></tr></thead><tbody id="hist"></tbody></table></div>
+<button class="link" id="clr">Cancella storico</button>
+<p class="tips">Per una misura fedele: collega il computer via cavo al router, chiudi download e streaming in corso, e ripeti il test 2–3 volte. In Wi‑Fi il limite spesso è la rete wireless, non la fibra.</p>
+</div>
+
+<script>
+{
+const CF='https://speed.cloudflare.com';
+const $=id=>document.getElementById(id);
+const g=$('g'),val=$('val'),phase=$('phase'),go=$('go');
+let MAX=1000;
+const TICKS=[0,10,50,100,250,500,1000];
+const A0=-225,A1=45,cx=200,cy=200,R=165;
+const frac=v=>Math.min(1,Math.sqrt(Math.max(0,v)/MAX));
+const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+const arc=(f,r)=>{const a=A0+(A1-A0)*f,[x0,y0]=pt(A0,r),[x1,y1]=pt(a,r);return `M${x0} ${y0}A${r} ${r} 0 ${(a-A0)>180?1:0} 1 ${x1} ${y1}`};
+function draw(v){
+  const ticks=(MAX>1000?[0,50,250,500,1000,2500]:TICKS).map(t=>{const f=frac(t),a=A0+(A1-A0)*f,[x,y]=pt(a,R-34);return `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="var(--mut)" font-family="Inter">${t}</text>`}).join('');
+  g.innerHTML=`<path d="${arc(1,R)}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>`+
+   (v>0?`<path d="${arc(frac(v),R)}" fill="none" stroke="var(--red)" stroke-width="16" stroke-linecap="round"/>`:'')+ticks;
+  val.textContent=v>=100?Math.round(v):v.toFixed(1);
+}
+draw(0);
+const mbps=(b,ms)=>b*8/1e3/ms;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function ping(n){
+  const arr=[];
+  for(let i=0;i<n;i++){
+    const t=performance.now();
+    await fetch(CF+'/__down?bytes=0&r='+Math.random(),{cache:'no-store'});
+    arr.push(performance.now()-t);
+    phase.textContent='Misuro il ping… '+(i+1)+'/'+n;
+  }
+  arr.shift();
+  const s=[...arr].sort((a,b)=>a-b),med=s[Math.floor(s.length/2)];
+  let j=0;for(let i=1;i<arr.length;i++)j+=Math.abs(arr[i]-arr[i-1]);
+  return {ping:med,jit:j/(arr.length-1)};
+}
+
+// misura generica: lancia N flussi paralleli per DUR ms, scarta i primi WARM ms
+async function measure(label,streams,worker){
+  const DUR=10000,WARM=2000;let bytes=0,warmBytes=0,stop=false;const t0=performance.now();
+  const add=n=>{bytes+=n};
+  const jobs=Array.from({length:streams},()=>worker(add,()=>stop));
+  let last=bytes,lt=t0;
+  while(performance.now()-t0<DUR){
+    await sleep(250);const now=performance.now();
+    const inst=mbps(bytes-last,now-lt);last=bytes;lt=now;
+    if(inst>MAX*0.95&&MAX===1000){MAX=2500}
+    draw(inst);phase.textContent=label+'… '+Math.ceil((DUR-(now-t0))/1000)+' s';
+    if(now-t0<WARM)warmBytes=bytes;
+  }
+  stop=true;const res=mbps(bytes-warmBytes,DUR-WARM);
+  await Promise.race([Promise.allSettled(jobs),sleep(1500)]);
+  return res;
+}
+const dlWorker=async(add,stopped)=>{
+  while(!stopped()){
+    const ctl=new AbortController();
+    try{
+      const r=await fetch(CF+'/__down?bytes=50000000&r='+Math.random(),{cache:'no-store',signal:ctl.signal});
+      const rd=r.body.getReader();
+      for(;;){const {done,value}=await rd.read();if(done)break;add(value.length);if(stopped()){ctl.abort();break}}
+    }catch(e){if(stopped())return;await sleep(200)}
+  }
+};
+const blob=new Blob([new Uint8Array(8*1024*1024)],{type:'text/plain'});
+const ulWorker=(add,stopped)=>new Promise(done=>{
+  const one=()=>{
+    if(stopped())return done();
+    const x=new XMLHttpRequest();let prev=0;
+    x.upload.onprogress=e=>{add(e.loaded-prev);prev=e.loaded;if(stopped())x.abort()};
+    x.onloadend=()=>stopped()?done():one();
+    x.open('POST',CF+'/__up?r='+Math.random());x.send(blob);
+  };one();
+});
+
+async function run(){
+  go.disabled=true;MAX=1000;['rPing','rJit','rDl','rUl'].forEach(i=>$(i).textContent='–');
+  try{
+    fetch(CF+'/meta').then(r=>r.json()).then(m=>{$('info').textContent=[m.asOrganization&&'Operatore: '+m.asOrganization,m.city&&'Server: '+m.city+(m.colo?' ('+m.colo+')':'')].filter(Boolean).join(' · ')}).catch(()=>{});
+    const p=await ping(21);$('rPing').textContent=Math.round(p.ping);$('rJit').textContent=p.jit.toFixed(1);
+    const dl=await measure('Download',6,dlWorker);$('rDl').textContent=dl.toFixed(dl>=100?0:1);draw(dl);
+    const ul=await measure('Upload',4,ulWorker);$('rUl').textContent=ul.toFixed(ul>=100?0:1);draw(ul);
+    phase.textContent='Fatto: ↓ '+Math.round(dl)+' / ↑ '+Math.round(ul)+' Mbps';
+    save({t:Date.now(),p:Math.round(p.ping),d:Math.round(dl),u:Math.round(ul)});
+  }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Origine pagina: '+location.protocol}
+  go.disabled=false;go.textContent='Ripeti test';
+}
+const KEY='testfibra.hist';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
+function save(r){const h=[r,...load()].slice(0,20);try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}show(h)}
+function show(h=load()){
+  $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td></tr>`}).join(''):'<tr><td class="empty" colspan="4">Nessuna misura ancora</td></tr>';
+}
+show();
+go.addEventListener('click',run);
+$('clr').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}show([])});
+}
+</script>
+</body>
+</html>
