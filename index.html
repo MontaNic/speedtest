@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#16191c">
-<title>Test fibra</title>
-<meta name="claude:search" content="Test di velocità della connessione internet: misura ping, jitter, latenza sotto carico, download e upload sui server Cloudflare. Un grande tachimetro e un grafico dal vivo mostrano la velocità, poi un voto da 0 a 100 e giudizi per streaming, gaming, videochiamate e cloud. Simile a Speedtest o Fast.com.">
+<title>Test velocità</title>
+<meta name="claude:search" content="Test di velocità della connessione internet per fibra, Wi-Fi o rete mobile 5G/4G, con il tipo di rete scelto e salvato per ogni misura: misura ping, jitter, latenza sotto carico, download e upload sui server Cloudflare. Un grande tachimetro e un grafico dal vivo mostrano la velocità, poi un voto da 0 a 100 e giudizi per streaming, gaming, videochiamate e cloud. Simile a Speedtest o Fast.com.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -43,12 +43,17 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .spark canvas{position:absolute;inset:22px 0 0 0;height:calc(100% - 22px)!important;width:100%;height:100%}
 .phase{text-align:center;font-size:14px;color:var(--mut);min-height:1.5em}
+.net{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mut)}
+.net span{margin-right:4px}
+.net button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.net button[aria-checked=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.net button:disabled{opacity:.5}
 #go{font-size:19px;font-weight:700;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgb(232 37 26/.35)}
 #go:disabled{opacity:.55;cursor:default;box-shadow:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div class="app">
-<header><h1>Test fibra</h1><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
+<header><h1>Test velocità</h1><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
 
 <section class="left">
   <div class="card dial">
@@ -56,6 +61,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
     <div class="steps"><span id="s0">Ping</span><span id="s1">Download</span><span id="s2">Upload</span></div>
     <div class="spark"><span class="sl"><span>Velocità nel tempo</span><span><i class="dot" style="background:var(--dl)"></i>Download</span><span><i class="dot" style="background:var(--ul)"></i>Upload</span></span><canvas id="sp"></canvas></div>
     <div class="phase" id="phase">Premi il pulsante per iniziare (circa 25 secondi)</div>
+    <div class="net" role="radiogroup" aria-label="Tipo di connessione"><span>Stai misurando</span>
+      <button type="button" data-n="fibra" role="radio">Fibra / Wi‑Fi</button><button type="button" data-n="mobile" role="radio">5G / 4G</button><button type="button" data-n="altro" role="radio">Altro</button></div>
     <button id="go">Avvia test</button>
   </div>
 </section>
@@ -120,7 +127,7 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-top:0;position:sticky;
 </style>
   <div class="card hc">
     <div class="top"><h2>Ultime misure</h2><button class="link" id="clr">Cancella</button></div>
-    <div class="hwrap"><table><thead><tr><th>Quando</th><th>Ping</th><th>Down</th><th>Up</th><th>Voto</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <div class="hwrap"><table><thead><tr><th>Quando</th><th>Rete</th><th>Ping</th><th>Down</th><th>Up</th><th>Voto</th></tr></thead><tbody id="hist"></tbody></table></div>
     <p class="note">Il voto è una formula di questa app: pesa download 40%, upload 25%, ping 20%, stabilità sotto carico 15%. Per misure fedeli usa il cavo e chiudi altri download.</p>
   </div>
 </section>
@@ -256,11 +263,16 @@ showScores(null);
 
 /* ---------- contratto e storico ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const C=store.get('testfibra.contract',{});
-if(C.d)$('cDl').value=C.d;if(C.u)$('cUl').value=C.u;
+const NL={fibra:'Fibra',mobile:'5G/4G',altro:'Altro'};
+const cn=navigator.connection&&navigator.connection.type;
+let NET=cn==='cellular'?'mobile':(cn==='wifi'||cn==='ethernet')?'fibra':store.get('testfibra.net','fibra');
+const ckey=()=>'testfibra.contract'+(NET==='fibra'?'':'.'+NET);
+function loadC(){const C=store.get(ckey(),{});$('cDl').value=C.d||'';$('cUl').value=C.u||''}
+function setNet(n){NET=n;store.set('testfibra.net',n);document.querySelectorAll('.net [data-n]').forEach(b=>b.setAttribute('aria-checked',b.dataset.n===n));loadC();pct()}
+document.querySelectorAll('.net [data-n]').forEach(b=>b.addEventListener('click',()=>setNet(b.dataset.n)));
 let lastR=null;
 function pct(){
-  const cd=+$('cDl').value,cu=+$('cUl').value;store.set('testfibra.contract',{d:cd||0,u:cu||0});
+  const cd=+$('cDl').value,cu=+$('cUl').value;store.set(ckey(),{d:cd||0,u:cu||0});
   $('pDl').textContent=lastR&&cd?Math.round(lastR.d/cd*100)+'% del contratto':'';
   $('pUl').textContent=lastR&&cu?Math.round(lastR.u/cu*100)+'% del contratto':'';
 }
@@ -269,9 +281,10 @@ const HK='testfibra.hist';
 function show(){
   const h=store.get(HK,[]);
   $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);
-    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
-    :'<tr><td colspan="5" style="text-align:left;color:var(--mut)">Nessuna misura ancora</td></tr>';
+    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${NL[r.n]||'Fibra'}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
+    :'<tr><td colspan="6" style="text-align:left;color:var(--mut)">Nessuna misura ancora</td></tr>';
 }
+setNet(NET);
 show();
 $('clr').addEventListener('click',()=>{store.set(HK,[]);show()});
 
@@ -279,7 +292,7 @@ $('clr').addEventListener('click',()=>{store.set(HK,[]);show()});
 const step=i=>[0,1,2].forEach(k=>{$('s'+k).className=k<i?'ok':k===i?'on':''});
 const put=(id,v,u)=>{$(id).innerHTML=v+'<i>'+u+'</i>'};
 async function run(){
-  go.disabled=true;go.textContent='Test in corso…';MAX=1000;build();target=0;series=[];spark();lastR=null;
+  go.disabled=true;go.textContent='Test in corso…';document.querySelectorAll('.net button').forEach(b=>b.disabled=true);MAX=1000;build();target=0;series=[];spark();lastR=null;
   ['rDl','rUl','rPing','rJit','rLd'].forEach(i=>put(i,'–',i==='rDl'||i==='rUl'?'Mbps':'ms'));put('rSc','–','/100');
   $('pSc').textContent='';$('pLd').textContent='ping mentre scarichi';showScores(null);pct();
   fetch(CF+'/meta').then(r=>r.json()).then(m=>{
@@ -300,10 +313,10 @@ async function run(){
     lastR={d,u,p:p.p,j:p.j,l};const s=score(lastR);
     put('rSc',s,'/100');$('pSc').textContent='classe '+letter(s);showScores(lastR);pct();
     phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s;
-    const h=[{t:Date.now(),p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
+    const h=[{t:Date.now(),n:NET,p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
     store.set(HK,h);show();
   }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Apri la pagina in Safari o Chrome, non in anteprima.'}
-  go.disabled=false;go.textContent='Ripeti test';
+  go.disabled=false;go.textContent='Ripeti test';document.querySelectorAll('.net button').forEach(b=>b.disabled=false);
 }
 go.addEventListener('click',run);
 }
