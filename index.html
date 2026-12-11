@@ -15,7 +15,7 @@
    PICTURE: tachimetro grande con lancetta e grafico dal vivo
    COLOUR/TYPE: acciaio #d5dbe0, nero, bianco, rosso #e8251a; notte #121517. Inter Tight + Inter
    LAYOUT: Mac = due colonne in una schermata; iPhone = colonna unica, bottone grande */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#121517);--panel:light-dark(#f3f5f6,#1d2125);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#56606a,#97a2ac);--line:light-dark(#c3cad0,#30363c);--red:#e8251a;--g3:light-dark(#0f8a4a,#3fcf7f);--g2:light-dark(#5a8f1f,#a5d64a);--g1:light-dark(#c27a00,#f0b13a);--g0:#e8251a}
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#121517);--panel:light-dark(#f3f5f6,#1d2125);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#56606a,#97a2ac);--line:light-dark(#c3cad0,#30363c);--red:#e8251a;--g3:light-dark(#0f8a4a,#3fcf7f);--g2:light-dark(#5a8f1f,#a5d64a);--g1:light-dark(#c27a00,#f0b13a);--g0:#e8251a;--dl:#e8251a;--ul:light-dark(#1662d8,#4d9bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -38,9 +38,10 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .steps span{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 .steps .on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .steps .ok{color:var(--ink);border-color:var(--ink)}
-.spark{position:relative;height:64px}
-.sl{position:absolute;left:0;top:0;font-size:12px;color:var(--mut)}
-.spark canvas{position:absolute;inset:0;width:100%;height:100%}
+.spark{position:relative;height:84px}
+.sl{position:absolute;left:0;top:0;display:flex;gap:14px;font-size:12px;color:var(--mut);line-height:16px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.spark canvas{position:absolute;inset:22px 0 0 0;height:calc(100% - 22px)!important;width:100%;height:100%}
 .phase{text-align:center;font-size:14px;color:var(--mut);min-height:1.5em}
 #go{font-size:19px;font-weight:700;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgb(232 37 26/.35)}
 #go:disabled{opacity:.55;cursor:default;box-shadow:none}
@@ -53,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
   <div class="card dial">
     <div class="fig"><svg id="g" viewBox="0 0 400 300" role="img" aria-label="Tachimetro velocità"></svg></div>
     <div class="steps"><span id="s0">Ping</span><span id="s1">Download</span><span id="s2">Upload</span></div>
-    <div class="spark"><span class="sl">Velocità nel tempo</span><canvas id="sp"></canvas></div>
+    <div class="spark"><span class="sl"><span>Velocità nel tempo</span><span><i class="dot" style="background:var(--dl)"></i>Download</span><span><i class="dot" style="background:var(--ul)"></i>Upload</span></span><canvas id="sp"></canvas></div>
     <div class="phase" id="phase">Premi il pulsante per iniziare (circa 25 secondi)</div>
     <button id="go">Avvia test</button>
   </div>
@@ -83,8 +84,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </style>
 <section class="right">
   <div class="metrics">
-    <div class="m"><small>Download</small><div class="num" id="rDl">–<i>Mbps</i></div><em id="pDl"></em></div>
-    <div class="m"><small>Upload</small><div class="num" id="rUl">–<i>Mbps</i></div><em id="pUl"></em></div>
+    <div class="m"><small><i class="dot" style="background:var(--dl)"></i>Download</small><div class="num" id="rDl">–<i>Mbps</i></div><em id="pDl"></em></div>
+    <div class="m"><small><i class="dot" style="background:var(--ul)"></i>Upload</small><div class="num" id="rUl">–<i>Mbps</i></div><em id="pUl"></em></div>
     <div class="m score"><small>Voto</small><div class="num" id="rSc">–<i>/100</i></div><em id="pSc"></em></div>
     <div class="m"><small>Ping</small><div class="num" id="rPing">–<i>ms</i></div><em>a riposo</em></div>
     <div class="m"><small>Jitter</small><div class="num" id="rJit">–<i>ms</i></div><em>variabilità</em></div>
@@ -130,7 +131,8 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-top:0;position:sticky;
 const CF='https://speed.cloudflare.com';
 const $=id=>document.getElementById(id);
 const g=$('g'),phase=$('phase'),go=$('go');
-const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=x=>Math.max(0,Math.min(1,x));
 const fmt=v=>v>=100?Math.round(v):v.toFixed(1);
@@ -175,8 +177,8 @@ function spark(){
   for(const s of series){
     if(!s.pts.length)continue;c.beginPath();
     s.pts.forEach((v,i)=>{const x=i/(n-1)*W,y=H-4-(v/mx)*(H-8);i?c.lineTo(x,y):c.moveTo(x,y)});
-    c.strokeStyle=s.col;c.lineWidth=2.5;c.lineJoin='round';c.stroke();
-    c.lineTo((s.pts.length-1)/(n-1)*W,H);c.lineTo(0,H);c.closePath();c.globalAlpha=.12;c.fillStyle=s.col;c.fill();c.globalAlpha=1;
+    const col=css(s.col);c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='round';c.stroke();
+    c.lineTo((s.pts.length-1)/(n-1)*W,H);c.lineTo(0,H);c.closePath();c.globalAlpha=.12;c.fillStyle=col;c.fill();c.globalAlpha=1;
   }
 }
 const ro=new ResizeObserver(spark);ro.observe(sp);
@@ -281,16 +283,18 @@ async function run(){
   ['rDl','rUl','rPing','rJit','rLd'].forEach(i=>put(i,'–',i==='rDl'||i==='rUl'?'Mbps':'ms'));put('rSc','–','/100');
   $('pSc').textContent='';$('pLd').textContent='ping mentre scarichi';showScores(null);pct();
   fetch(CF+'/meta').then(r=>r.json()).then(m=>{
-    $('info').textContent=[m.asOrganization&&'Operatore: '+m.asOrganization,m.city&&'Server: '+m.city+(m.colo?' ('+m.colo+')':'')].filter(Boolean).join(' · ')}).catch(()=>{});
+    const org=String(m.asOrganization||''),relay=/cloudflare|apple|akamai|fastly/i.test(org);
+    const srv=m.colo&&typeof m.colo==='object'?(m.colo.city||'')+(m.colo.iata?' ('+m.colo.iata+')':''):String(m.colo||'');
+    $('info').textContent=[relay?'Operatore non rilevabile: passi da Relay privato iCloud o VPN ('+org+')':org&&'Operatore: '+org,srv&&'Server: '+srv].filter(Boolean).join(' · ')}).catch(()=>{});
   try{
     step(0);const p=await ping(21);put('rPing',Math.round(p.p),'ms');put('rJit',p.j.toFixed(1),'ms');
-    step(1);const sd={col:css('--red'),pts:[]};series.push(sd);
+    step(1);const sd={col:'--dl',pts:[]};series.push(sd);
     const ld=[];let lstop=false;
     const lj=(async()=>{await sleep(2000);while(!lstop){try{ld.push(await rtt())}catch(e){}await sleep(300)}})();
     const d=await measure('Download',6,dlWorker,sd);lstop=true;await lj;
     const l=ld.length?median(ld):p.p;
     put('rDl',fmt(d),'Mbps');put('rLd',Math.round(l),'ms');$('pLd').textContent='+'+Math.max(0,Math.round(l-p.p))+' ms rispetto a riposo';
-    step(2);target=0;const su={col:css('--ink'),pts:[]};series.push(su);
+    step(2);target=0;const su={col:'--ul',pts:[]};series.push(su);
     const u=await measure('Upload',4,ulWorker,su);put('rUl',fmt(u),'Mbps');target=d;
     step(3);
     lastR={d,u,p:p.p,j:p.j,l};const s=score(lastR);
