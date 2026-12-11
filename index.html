@@ -18,6 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#121517);--panel:light-dark(#f3f5f6,#1d2125);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#56606a,#97a2ac);--line:light-dark(#c3cad0,#30363c);--red:#e8251a;--g3:light-dark(#0f8a4a,#3fcf7f);--g2:light-dark(#5a8f1f,#a5d64a);--g1:light-dark(#c27a00,#f0b13a);--g0:#e8251a;--dl:#e8251a;--ul:light-dark(#1662d8,#4d9bff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,.num,button{font-family:"Inter Tight",Inter,sans-serif}
 .card{background:var(--panel);border-radius:18px;padding:16px;box-shadow:0 1px 0 rgb(255 255 255/.06) inset,0 8px 24px rgb(0 0 0/.10)}
@@ -27,9 +28,11 @@ h1,h2,.num,button{font-family:"Inter Tight",Inter,sans-serif}
 <body>
 <style>
 .app{max-width:1280px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px}
-header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
+header h1{flex:none}
+#info{flex:1;text-align:right}
+@media(max-width:600px){#info{order:3;flex-basis:100%;text-align:left}.q{margin-left:auto}}
 header h1{font-size:clamp(28px,5vw,36px);line-height:1.05;margin:0;font-weight:800}
-.tt{display:flex;align-items:center;gap:10px}
 .q{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);font:800 18px "Inter Tight",sans-serif;cursor:pointer;flex:none}
 dialog{width:min(680px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px 22px 24px;background:var(--panel);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgb(0 0 0/.5)}
@@ -54,8 +57,11 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .warn b{display:block;font-size:15px}.warn p{margin:4px 0 10px;font-size:14px;color:var(--mut)}
 .wb{display:flex;flex-wrap:wrap;gap:8px}.wb button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 #wRe{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.where{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--mut)}
+.where input{font:16px Inter,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(220px,60vw)}
 .net{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mut)}
 .net span{margin-right:4px}
+@media(max-width:600px){.net span{flex-basis:100%;text-align:center;margin:0}}
 .net button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .net button[aria-checked=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .net button:disabled{opacity:.5}
@@ -64,7 +70,7 @@ header p{margin:0;color:var(--mut);font-size:14px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div class="app">
-<header><div class="tt"><h1>Test velocità</h1><button type="button" class="q" id="hQ" aria-label="Informazioni e consumi">?</button></div><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
+<header><h1>Test velocità</h1><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p><button type="button" class="q" id="hQ" aria-label="Informazioni e consumi">?</button></header>
 
 <dialog id="help" aria-labelledby="hT">
   <div class="hd"><h2 id="hT">Come funziona</h2><button type="button" class="x" id="hX" aria-label="Chiudi">✕</button></div>
@@ -93,6 +99,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
     <li>4G (50/10): circa 75 MB.</li>
   </ul>
   <p>A fine test vedi il consumo reale. Sulla fibra non conta; in 5G con pochi giga, attenzione.</p>
+  <h3>Confronto con il contratto</h3>
+  <p>Dopo il primo test sulla linea di casa l'app ti propone di inserire velocità venduta e banda minima garantita. Questo test però <b>non ha valore legale</b>: se la linea resta sotto la minima garantita, l'unica misura che vale come prova è quella del software <b>Ne.Me.Sys</b> di AGCOM, da <a href="https://www.misurainternet.it" target="_blank" rel="noopener">misurainternet.it</a>. Con quel certificato puoi chiedere all'operatore di sistemare la linea e, se non lo fa, recedere senza penali.</p>
   <h3>Per misure affidabili</h3>
   <ul>
     <li>In casa usa il <b>cavo</b>: in Wi‑Fi spesso il limite è il router, non la fibra.</li>
@@ -109,16 +117,61 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
     <li>Lo storico resta solo in questo browser: non viene inviato da nessuna parte.</li>
   </ul>
 </dialog>
+<dialog id="wiz" aria-labelledby="zT">
+  <div class="hd"><h2 id="zT">Confronta con il tuo contratto</h2><button type="button" class="x" id="zX" aria-label="Chiudi">✕</button></div>
+  <div class="zs" id="z1">
+    <p>Vuoi vedere il risultato rispetto a quello che ti hanno venduto? Ci vogliono 20 secondi e i dati restano solo in questo browser.</p>
+    <h3>Che linea hai?</h3>
+    <div class="tech" id="techs"></div>
+    <div class="zf"><button type="button" class="zb" id="zNo">Non chiedermelo più</button><button type="button" class="zb" id="zLater">Non ora</button></div>
+  </div>
+  <div class="zs" id="z2" hidden>
+    <label class="fl">Operatore<input id="zOp" maxlength="40" placeholder="es. TIM"></label>
+    <h3>Velocità venduta</h3>
+    <div class="chips" id="zPre"></div>
+    <div class="pair"><label class="fl">Download Mbps<input id="zD" type="number" inputmode="decimal" min="0"></label><label class="fl">Upload Mbps<input id="zU" type="number" inputmode="decimal" min="0"></label></div>
+    <h3>Banda minima garantita <span class="opt">facoltativa</span></h3>
+    <p class="hint">È il valore che l'operatore è obbligato a rispettare. Lo trovi nella scheda dell'offerta o nella Carta dei servizi.</p>
+    <div class="pair"><label class="fl">Download Mbps<input id="zMD" type="number" inputmode="decimal" min="0"></label><label class="fl">Upload Mbps<input id="zMU" type="number" inputmode="decimal" min="0"></label></div>
+    <div class="zf"><button type="button" class="zb" id="zBack">Indietro</button><button type="button" class="zb pri" id="zSave">Vedi il confronto</button></div>
+  </div>
+  <div class="zs" id="z3" hidden>
+    <div id="zRes"></div>
+    <div class="zf"><button type="button" class="zb" id="zEdit">Modifica contratto</button><button type="button" class="zb pri" id="zOk">Fatto</button></div>
+  </div>
+</dialog>
+<style>
+.zs p{margin:6px 0}.tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.tech button{text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:600 16px "Inter Tight",sans-serif;min-height:64px}
+.tech button small{display:block;font:400 13px Inter,sans-serif;color:var(--mut)}
+.tech button[aria-pressed=true]{border:2px solid var(--ink)}
+.zf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+.zb{font:600 15px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.zb.pri{background:var(--red);border-color:var(--red);color:#fff}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:8px}
+.fl input{font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.opt,.hint{font-weight:400;font-size:13px;color:var(--mut)}
+.vd{border-radius:14px;padding:14px 16px;margin:6px 0 10px;border:2px solid var(--vc);background:color-mix(in srgb,var(--vc) 10%,var(--panel))}
+.vd b{font:700 20px "Inter Tight",sans-serif;display:block;color:var(--vc)}
+.cmp{display:grid;grid-template-columns:90px minmax(0,1fr) 64px;gap:8px 10px;align-items:center;margin:10px 0;font-size:14px}
+.cmp .tr{height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}.cmp .tr i{position:absolute;inset:0 auto 0 0;border-radius:5px}
+.cmp .tr s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.cmp span:last-child{text-align:right;font-weight:600;white-space:nowrap}
+#zRes ul{padding-left:20px;margin:6px 0}#zRes li{font-size:15px;margin:4px 0}
+</style>
 <section class="left">
   <div class="card dial">
     <div class="fig"><svg id="g" viewBox="0 0 400 300" role="img" aria-label="Tachimetro velocità"></svg></div>
     <div class="steps"><span id="s0">Ping</span><span id="s1">Download</span><span id="s2">Upload</span></div>
     <div class="spark"><span class="sl"><span>Velocità nel tempo</span><span><i class="dot" style="background:var(--dl)"></i>Download</span><span><i class="dot" style="background:var(--ul)"></i>Upload</span></span><canvas id="sp"></canvas></div>
     <div class="phase" id="phase">Premi il pulsante per iniziare (circa 25 secondi)</div>
+    <div class="where" id="where" hidden><label for="wIn">Dove eri?</label><input id="wIn" list="wList" maxlength="30" autocomplete="off" placeholder="es. Studio, Ufficio"><datalist id="wList"></datalist></div>
     <div class="warn" id="warn" hidden role="alert"><b id="wT"></b><p id="wP"></p>
       <div class="wb"><button type="button" id="wRe">Ho disattivato, ricontrolla</button><button type="button" id="wGo">Misura comunque</button></div></div>
     <div class="net" role="radiogroup" aria-label="Tipo di connessione"><span>Stai misurando</span>
-      <button type="button" data-n="fibra" role="radio">Fibra / Wi‑Fi</button><button type="button" data-n="mobile" role="radio">5G / 4G</button><button type="button" data-n="altro" role="radio">Altro</button></div>
+      <button type="button" data-n="fibra" role="radio">Linea di casa</button><button type="button" data-n="mobile" role="radio">5G / 4G</button><button type="button" data-n="altro" role="radio">Altro</button></div>
     <button id="go">Avvia test</button>
   </div>
 </section>
@@ -135,8 +188,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 @media(max-width:600px){.metrics{grid-template-columns:repeat(6,minmax(0,1fr))}.m{grid-column:span 2}.m:nth-child(-n+2){grid-column:span 3}.m.score{grid-column:1/-1;order:-1;display:flex;align-items:baseline;gap:12px}.m.score .num{font-size:40px}.m .num{font-size:28px}.m:nth-child(n+4) .num{font-size:22px}.row{grid-template-columns:minmax(0,1fr) 64px 78px}}
 .sc h2,.hc h2{font-size:17px;margin:0;font-weight:700}
 .sc .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.contract{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
-.contract input{width:74px;font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.clink{font:500 13px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 92px 80px;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .row b{font-weight:600;font-size:15px}
 .row small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
@@ -157,7 +209,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 
   <div class="card sc">
     <div class="top"><h2>Per cosa va bene</h2>
-      <label class="contract">Contratto <input id="cDl" type="number" inputmode="numeric" min="1" placeholder="1000" aria-label="Download del contratto in Mbps">/<input id="cUl" type="number" inputmode="numeric" min="1" placeholder="300" aria-label="Upload del contratto in Mbps">Mbps</label></div>
+      <button type="button" class="clink" id="cBtn"></button></div>
     <div id="scores"></div>
   </div>
 
@@ -168,6 +220,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
+.pl{display:block;font-size:12px;color:var(--mut)}
 th{font-size:13px;color:var(--mut);font-weight:500;border-top:0;position:sticky;top:0;background:var(--panel)}
 .link{background:none;border:0;color:var(--mut);font:500 13px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
 @media(min-width:900px) and (min-height:620px){
@@ -322,22 +375,76 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const NL={fibra:'Fibra',mobile:'5G/4G',altro:'Altro'};
 const cn=navigator.connection&&navigator.connection.type;
 let NET=cn==='cellular'?'mobile':(cn==='wifi'||cn==='ethernet')?'fibra':store.get('testfibra.net','fibra');
-const ckey=()=>'testfibra.contract'+(NET==='fibra'?'':'.'+NET);
-function loadC(){const C=store.get(ckey(),{});$('cDl').value=C.d||'';$('cUl').value=C.u||''}
-function setNet(n){NET=n;store.set('testfibra.net',n);document.querySelectorAll('.net [data-n]').forEach(b=>b.setAttribute('aria-checked',b.dataset.n===n));loadC();pct()}
+const HK='testfibra.hist',CK='testfibra.contract';
+const TL={ftth:'FTTH',fttc:'FTTC/VDSL',fwa:'FWA',adsl:'ADSL'};
+const getC=()=>store.get(CK,{});
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function setNet(n){NET=n;store.set('testfibra.net',n);document.querySelectorAll('.net [data-n]').forEach(b=>b.setAttribute('aria-checked',b.dataset.n===n));pct()}
 document.querySelectorAll('.net [data-n]').forEach(b=>b.addEventListener('click',()=>setNet(b.dataset.n)));
 let lastR=null;
 function pct(){
-  const cd=+$('cDl').value,cu=+$('cUl').value;store.set(ckey(),{d:cd||0,u:cu||0});
-  $('pDl').textContent=lastR&&cd?Math.round(lastR.d/cd*100)+'% del contratto':'';
-  $('pUl').textContent=lastR&&cu?Math.round(lastR.u/cu*100)+'% del contratto':'';
+  const C=getC(),on=NET==='fibra';
+  $('cBtn').hidden=!on;
+  $('cBtn').textContent=C.d?'Contratto: '+[C.op,(TL[C.tech]||'')+' '+C.d+'/'+C.u].filter(Boolean).join(' · ').trim():'+ Confronta con il contratto';
+  const p=(v,c)=>lastR&&on&&c?Math.round(v/c*100)+'% del venduto':'';
+  $('pDl').textContent=p(lastR&&lastR.d,C.d);$('pUl').textContent=p(lastR&&lastR.u,C.u);
 }
-$('cDl').addEventListener('input',pct);$('cUl').addEventListener('input',pct);
-const HK='testfibra.hist';
+/* ---------- wizard ---------- */
+const wiz=$('wiz');let zt='';
+const PRE={ftth:[[1000,300],[2500,1000],[5000,700],[10000,1000]],fttc:[[200,20],[100,20]],fwa:[[300,30],[100,20]],adsl:[[20,1],[7,0.5]]};
+$('techs').innerHTML=[['ftth','FTTH','fibra fino a casa'],['fttc','FTTC / VDSL','fibra fino all\'armadio'],['fwa','FWA','antenna sul tetto'],['adsl','ADSL','solo rame']].map(([k,t,d])=>`<button type="button" data-t="${k}" aria-pressed="false">${t}<small>${d}</small></button>`).join('');
+function zstep(n){[1,2,3].forEach(i=>$('z'+i).hidden=i!==n);if(n===3)verdict()}
+function openWiz(n){
+  const C=getC();zt=C.tech||'';
+  document.querySelectorAll('#techs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===zt));
+  const org=lastMeta&&!viaRelay(lastMeta)?ispName(lastMeta.asOrganization):'';
+  $('zOp').value=C.op||org;$('zD').value=C.d||'';$('zU').value=C.u||'';$('zMD').value=C.md||'';$('zMU').value=C.mu||'';
+  presets();zstep(n);if(!wiz.open){wiz.showModal?wiz.showModal():wiz.setAttribute('open','')}
+}
+function presets(){$('zPre').innerHTML=(PRE[zt]||PRE.ftth).map(([d,u])=>`<button type="button" data-d="${d}" data-u="${u}">${d>=1000?d/1000+' Gbps':d+' Mbps'} / ${u>=1000?u/1000+' Gbps':u}</button>`).join('')}
+$('techs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zt=b.dataset.t;document.querySelectorAll('#techs button').forEach(x=>x.setAttribute('aria-pressed',x===b));presets();zstep(2)});
+$('zPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('zD').value=b.dataset.d;$('zU').value=b.dataset.u});
+$('zBack').addEventListener('click',()=>zstep(1));
+$('zSave').addEventListener('click',()=>{
+  const d=+$('zD').value,u=+$('zU').value;
+  if(!d||!u){$('zD').focus();$('zD').placeholder='serve un valore';return}
+  store.set(CK,{tech:zt,op:$('zOp').value.trim().slice(0,40),d,u,md:+$('zMD').value||0,mu:+$('zMU').value||0});pct();
+  lastR?zstep(3):wiz.close();
+});
+$('zEdit').addEventListener('click',()=>zstep(2));
+$('zOk').addEventListener('click',()=>wiz.close());$('zX').addEventListener('click',()=>wiz.close());
+$('zLater').addEventListener('click',()=>wiz.close());
+$('zNo').addEventListener('click',()=>{store.set('testfibra.wizNo',1);wiz.close()});
+$('cBtn').addEventListener('click',()=>{const C=getC();openWiz(C.d&&lastR?3:C.tech?2:1)});
+function verdict(){
+  const C=getC(),r=lastR;if(!r)return;
+  const rd=r.d/C.d,ru=r.u/C.u,worst=Math.min(rd,ru);
+  const belowMin=(C.md&&r.d<C.md)||(C.mu&&r.u<C.mu);
+  const [vt,vc]=belowMin?['Sotto la banda minima garantita','var(--g0)']:worst>=0.8?['In linea con quanto venduto','var(--g3)']:worst>=0.5?['Sotto le attese','var(--g1)']:['Molto sotto il venduto','var(--g0)'];
+  const bar=(lab,v,c,m)=>{const mx=Math.max(c,v)*1.05,col=v/c>=0.8?'var(--g3)':v/c>=0.5?'var(--g1)':'var(--g0)';
+    return `<span>${lab}</span><div class="tr"><i style="width:${(v/mx*100).toFixed(1)}%;background:${col}"></i><s style="left:${(c/mx*100).toFixed(1)}%" title="venduto"></s>${m?`<s style="left:${(m/mx*100).toFixed(1)}%;background:var(--g0)" title="minima"></s>`:''}</div><span>${Math.round(v/c*100)}%</span>`};
+  const notes=[];
+  if(C.tech==='ftth')notes.push('Su FTTH via cavo dovresti avvicinarti al venduto. In Wi‑Fi o da iPhone è normale restare sotto: prima di trarre conclusioni ripeti il test dal Mac collegato con il cavo.');
+  if(C.tech==='ftth'&&C.d>1000)notes.push('Oltre 1 Gbps servono router, cavo e scheda di rete multi‑gigabit: con una porta da 1 Gbps non superi circa 940 Mbps.');
+  if(C.tech==='fttc')notes.push('Su FTTC/VDSL il venduto è un "fino a": la velocità reale dipende soprattutto dalla distanza tra casa e armadio in strada.');
+  if(C.tech==='fwa')notes.push('Su FWA la velocità dipende dal segnale e da quante persone usano la stessa antenna: varia nell\'arco della giornata.');
+  if(C.tech==='adsl')notes.push('Su ADSL la velocità cala con la distanza dalla centrale: raggiungere il valore venduto è raro.');
+  if(r.relay)notes.push('Questo test è passato dal Relay privato o da una VPN: ripetilo dopo averli disattivati.');
+  if(belowMin)notes.push('Se succede anche via cavo e in più giorni, fai la misura certificata con Ne.Me.Sys di AGCOM su <a href="https://www.misurainternet.it" target="_blank" rel="noopener">misurainternet.it</a>: è l\'unica con valore legale e ti permette di chiedere l\'intervento all\'operatore o di recedere senza penali.');
+  else if(!C.md)notes.push('Aggiungi la banda minima garantita con "Modifica contratto": è il valore che conta in caso di reclamo.');
+  notes.push('Questa misura è indicativa e non ha valore legale.');
+  $('zRes').innerHTML=`<div class="vd" style="--vc:${vc}"><b>${vt}</b>${esc(C.op||'Il tuo contratto')} · ${esc(TL[C.tech]||'')} ${C.d}/${C.u} Mbps${C.md?' · minima '+C.md+'/'+(C.mu||'–'):''}</div>
+  <div class="cmp">${bar('Download',r.d,C.d,C.md)}${bar('Upload',r.u,C.u,C.mu)}</div>
+  <p class="hint">Misurato ${fmt(r.d)} / ${fmt(r.u)} Mbps. La linea verticale nera è il venduto${C.md?', quella rossa la minima garantita':''}.</p>
+  <ul>${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`;
+}
+/* ---------- dove ---------- */
+function places(){const h=store.get(HK,[]);const set=[...new Set([...h.map(r=>r.w).filter(Boolean),'Casa','Soggiorno','Studio','Camera','Ufficio','In giro'])];$('wList').innerHTML=set.map(p=>`<option value="${esc(p)}">`).join('')}
+$('wIn').addEventListener('input',()=>{const v=$('wIn').value.trim().slice(0,30),h=store.get(HK,[]);if(!h.length)return;h[0].w=v;store.set(HK,h);store.set('testfibra.place.'+NET,v);show()});
 function show(){
   const h=store.get(HK,[]);
   $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);
-    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${NL[r.n]||'Fibra'}${r.r?' ⚠︎':''}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
+    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}${r.w?`<small class="pl">${esc(r.w)}</small>`:''}</td><td>${NL[r.n]||'Fibra'}${r.r?' ⚠︎':''}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
     :'<tr><td colspan="6" style="text-align:left;color:var(--mut)">Nessuna misura ancora</td></tr>';
 }
 setNet(NET);
@@ -352,9 +459,11 @@ async function meta(){
   try{const m=await (await fetch(CF+'/meta?r='+Math.random(),{cache:'no-store'})).json();lastMeta=m;
     const org=String(m.asOrganization||''),k=viaRelay(m);
     const srv=m.colo&&typeof m.colo==='object'?(m.colo.city||'')+(m.colo.iata?' ('+m.colo.iata+')':''):String(m.colo||'');
-    $('info').textContent=[k?'Operatore non rilevabile ('+org+')':org&&'Operatore: '+org,srv&&'Server: '+srv].filter(Boolean).join(' · ');
+    $('info').textContent=[k?'Operatore non rilevabile ('+org+')':org&&'Operatore: '+ispName(org),srv&&'Server: '+srv].filter(Boolean).join(' · ');
     return m}catch(e){return null}
 }
+const ISP=[[/telecom italia|\btim\b/i,'TIM'],[/vodafone/i,'Vodafone'],[/fastweb/i,'Fastweb'],[/wind|\bh3g\b/i,'WindTre'],[/iliad/i,'Iliad'],[/tiscali/i,'Tiscali'],[/\bsky\b/i,'Sky Wifi'],[/eolo/i,'Eolo'],[/linkem|opnet/i,'Opnet'],[/postemobile|poste/i,'PosteMobile']];
+const ispName=o=>{o=String(o||'');for(const [re,n] of ISP)if(re.test(o))return n;return o.replace(/\b(S\.?p\.?A\.?|S\.?r\.?l\.?|LLC|Ltd|GmbH)\b\.?/gi,'').replace(/[,\s]+$/,'').trim()};
 function viaRelay(m){const o=String(m&&m.asOrganization||'');return RELAY.test(o)?'relay':VPN.test(o)?'vpn':''}
 function warn(k,blocking){
   const org=String(lastMeta&&lastMeta.asOrganization||'');
@@ -372,11 +481,11 @@ meta().then(m=>{const k=viaRelay(m);if(k)warn(k,false)});
 $('hQ').addEventListener('click',()=>{const d=$('help');d.showModal?d.showModal():d.setAttribute('open','')});
 $('hX').addEventListener('click',()=>$('help').close());
 $('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').close()});
-let used=0;
+let used=0,wizShown=false;
 const step=i=>[0,1,2].forEach(k=>{$('s'+k).className=k<i?'ok':k===i?'on':''});
 const put=(id,v,u)=>{$(id).innerHTML=v+'<i>'+u+'</i>'};
 async function run(){
-  go.disabled=true;used=0;go.textContent='Test in corso…';document.querySelectorAll('.net button').forEach(b=>b.disabled=true);MAX=1000;build();target=0;series=[];spark();lastR=null;
+  go.disabled=true;used=0;$('where').hidden=true;go.textContent='Test in corso…';document.querySelectorAll('.net button').forEach(b=>b.disabled=true);MAX=1000;build();target=0;series=[];spark();lastR=null;
   ['rDl','rUl','rPing','rJit','rLd'].forEach(i=>put(i,'–',i==='rDl'||i==='rUl'?'Mbps':'ms'));put('rSc','–','/100');
   $('pSc').textContent='';$('pLd').textContent='ping mentre scarichi';showScores(null);pct();
   let k=viaRelay(await meta());
@@ -393,10 +502,12 @@ async function run(){
     const u=await measure('Upload',4,ulWorker,su);put('rUl',fmt(u),'Mbps');target=d;
     step(3);
     lastR={d,u,p:p.p,j:p.j,l};const s=score(lastR);
-    put('rSc',s,'/100');$('pSc').textContent='classe '+letter(s);showScores(lastR);pct();
+    put('rSc',s,'/100');$('pSc').textContent='classe '+letter(s);showScores(lastR);lastR.relay=!!k;pct();
     phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s+' · dati usati '+(used>=1e9?(used/1e9).toFixed(2).replace('.',',')+' GB':Math.round(used/1e6)+' MB');
     const h=[{t:Date.now(),n:NET,r:k?1:0,p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
-    store.set(HK,h);show();
+    store.set(HK,h);show();places();$('wIn').value=store.get('testfibra.place.'+NET,'');h[0].w=$('wIn').value;store.set(HK,h);show();$('where').hidden=false;
+    if(NET==='fibra'&&!getC().d&&!store.get('testfibra.wizNo',0)&&!wizShown){wizShown=true;setTimeout(()=>openWiz(1),800)}
+    else if(wiz.open)verdict();
   }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Apri la pagina in Safari o Chrome, non in anteprima.'}
   go.disabled=false;go.textContent='Ripeti test';document.querySelectorAll('.net button').forEach(b=>b.disabled=false);
 }
