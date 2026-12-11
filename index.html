@@ -2,138 +2,219 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#16191c">
 <title>Test fibra</title>
-<meta name="claude:search" content="Test di velocità della connessione internet: misura ping, jitter, download e upload in Mbps usando i server Cloudflare. Un grande tachimetro mostra la velocità in tempo reale e uno storico salva le ultime misure nel browser. Simile a Speedtest o Fast.com.">
+<meta name="claude:search" content="Test di velocità della connessione internet: misura ping, jitter, latenza sotto carico, download e upload sui server Cloudflare. Un grande tachimetro e un grafico dal vivo mostrano la velocità, poi un voto da 0 a 100 e giudizi per streaming, gaming, videochiamate e cloud. Simile a Speedtest o Fast.com.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: strumento di misura, asciutto e preciso
-   IDEA: il quadrante di un tester da banco per la fibra
-   PICTURE: un grande tachimetro che si muove dal vivo
-   COLOUR/TYPE: acciaio #d5dbe0, nero, bianco, rosso allarme #e8251a; notte #16191c. Inter Tight + Inter
-   LAYOUT: quadrante dominante, tre letture in fila sotto, storico in tabella */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#202428);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#4d565e,#9aa4ad);--red:#e8251a;--line:light-dark(#b9c1c8,#343a40)}
+   IDEA: il pannello di un tester da banco per fibra ottica
+   PICTURE: tachimetro grande con lancetta e grafico dal vivo
+   COLOUR/TYPE: acciaio #d5dbe0, nero, bianco, rosso #e8251a; notte #121517. Inter Tight + Inter
+   LAYOUT: Mac = due colonne in una schermata; iPhone = colonna unica, bottone grande */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#121517);--panel:light-dark(#f3f5f6,#1d2125);--ink:light-dark(#0c0d0e,#f2f4f5);--mut:light-dark(#56606a,#97a2ac);--line:light-dark(#c3cad0,#30363c);--red:#e8251a;--g3:light-dark(#0f8a4a,#3fcf7f);--g2:light-dark(#5a8f1f,#a5d64a);--g1:light-dark(#c27a00,#f0b13a);--g0:#e8251a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif}
-.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:900px;margin:0 auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.num,button{font-family:"Inter Tight",Inter,sans-serif}
+.card{background:var(--panel);border-radius:18px;padding:16px;box-shadow:0 1px 0 rgb(255 255 255/.06) inset,0 8px 24px rgb(0 0 0/.10)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header h1{font-size:clamp(28px,6vw,44px);line-height:1.05;margin:0 0 4px;font-weight:700}
-header p{margin:0;color:var(--mut)}
-.dial{background:var(--panel);border-radius:20px;padding:20px;margin-top:20px;box-shadow:0 1px 0 var(--line) inset,0 10px 30px rgb(0 0 0/.12)}
-.fig{position:relative;aspect-ratio:1.35;max-width:520px;margin:0 auto}
+.app{max-width:1280px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+header h1{font-size:clamp(28px,5vw,36px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:0;color:var(--mut);font-size:14px}
+.left,.right{display:grid;gap:12px;align-content:start}
+.dial{display:flex;flex-direction:column;gap:10px}
+.fig{position:relative;aspect-ratio:4/3;width:100%}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
-.read{position:absolute;left:0;right:0;top:46%;text-align:center}
-.read .big{font-size:clamp(44px,13vw,84px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.read .u{color:var(--mut);font-size:15px}
-.phase{text-align:center;font-weight:600;min-height:1.6em;margin-top:6px}
-button{font:600 18px "Inter Tight",sans-serif;display:block;margin:16px auto 0;min-height:52px;padding:0 40px;border:0;border-radius:999px;background:var(--red);color:#fff;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
-.cell{background:var(--panel);border-radius:14px;padding:12px 14px}
-.cell b{display:block;font:700 26px/1.1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell span{color:var(--mut);font-size:13px}
-@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.info{color:var(--mut);font-size:14px;margin-top:12px;text-align:center}
+.steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.steps span{font-size:13px;font-weight:600;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
+.steps .on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.steps .ok{color:var(--ink);border-color:var(--ink)}
+.spark{position:relative;height:64px}
+.sl{position:absolute;left:0;top:0;font-size:12px;color:var(--mut)}
+.spark canvas{position:absolute;inset:0;width:100%;height:100%}
+.phase{text-align:center;font-size:14px;color:var(--mut);min-height:1.5em}
+#go{font-size:19px;font-weight:700;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 6px 18px rgb(232 37 26/.35)}
+#go:disabled{opacity:.55;cursor:default;box-shadow:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
-<div class="band">
-<header><h1>Quanto va la tua fibra</h1><p>Ping, download e upload misurati sui server Cloudflare più vicini.</p></header>
-<div class="dial">
-  <div class="fig"><svg id="g" viewBox="0 0 400 296" aria-hidden="true"></svg>
-    <div class="read"><div class="big" id="val">0</div><div class="u">Mbps</div></div></div>
-  <div class="phase" id="phase">Pronto</div>
-  <button id="go">Avvia test</button>
-</div>
-<div class="grid">
-  <div class="cell"><span>Ping</span><b id="rPing">–</b><span>ms</span></div>
-  <div class="cell"><span>Jitter</span><b id="rJit">–</b><span>ms</span></div>
-  <div class="cell"><span>Download</span><b id="rDl">–</b><span>Mbps</span></div>
-  <div class="cell"><span>Upload</span><b id="rUl">–</b><span>Mbps</span></div>
-</div>
-<div class="info" id="info"></div>
-</div>
+<div class="app">
+<header><h1>Test fibra</h1><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
+
+<section class="left">
+  <div class="card dial">
+    <div class="fig"><svg id="g" viewBox="0 0 400 300" role="img" aria-label="Tachimetro velocità"></svg></div>
+    <div class="steps"><span id="s0">Ping</span><span id="s1">Download</span><span id="s2">Upload</span></div>
+    <div class="spark"><span class="sl">Velocità nel tempo</span><canvas id="sp"></canvas></div>
+    <div class="phase" id="phase">Premi il pulsante per iniziare (circa 25 secondi)</div>
+    <button id="go">Avvia test</button>
+  </div>
+</section>
 
 <style>
-h2{font-size:22px;margin:0 0 8px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
-th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-th:first-child,td:first-child{text-align:left}
-th{font-size:13px;color:var(--mut);font-weight:500}
-.empty{color:var(--mut)}
-.tips{color:var(--mut);font-size:14px}
-.link{background:none;color:var(--mut);font:500 14px Inter,sans-serif;padding:0;min-height:44px;margin:4px 0 0;text-decoration:underline}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.m{background:var(--panel);border-radius:14px;padding:10px 12px}
+.m small{display:block;color:var(--mut);font-size:13px}
+.m .num{font-size:clamp(24px,3vw,30px);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .num i{font-style:normal;font-size:14px;font-weight:500;color:var(--mut);margin-left:3px}
+.m em{font-style:normal;font-size:13px;color:var(--mut);display:block;min-height:1.4em}
+.m.score{background:var(--ink);color:var(--panel)}
+.m.score small,.m.score em,.m.score .num i{color:inherit;opacity:.75}
+@media(max-width:600px){.metrics{grid-template-columns:repeat(6,minmax(0,1fr))}.m{grid-column:span 2}.m:nth-child(-n+2){grid-column:span 3}.m.score{grid-column:1/-1;order:-1;display:flex;align-items:baseline;gap:12px}.m.score .num{font-size:40px}.m .num{font-size:28px}.m:nth-child(n+4) .num{font-size:22px}.row{grid-template-columns:minmax(0,1fr) 64px 78px}}
+.sc h2,.hc h2{font-size:17px;margin:0;font-weight:700}
+.sc .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.contract{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.contract input{width:74px;font:16px Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 80px;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.row b{font-weight:600;font-size:15px}
+.row small{display:block;color:var(--mut);font-size:13px;line-height:1.3}
+.bar{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.bar i{height:8px;border-radius:2px;background:var(--line)}
+.lvl{font-size:13px;font-weight:600;text-align:right;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
 </style>
-<div class="band" style="padding-top:0">
-<h2>Ultime misure</h2>
-<div class="scroll"><table><thead><tr><th>Quando</th><th>Ping</th><th>Down</th><th>Up</th></tr></thead><tbody id="hist"></tbody></table></div>
-<button class="link" id="clr">Cancella storico</button>
-<p class="tips">Per una misura fedele: collega il computer via cavo al router, chiudi download e streaming in corso, e ripeti il test 2–3 volte. In Wi‑Fi il limite spesso è la rete wireless, non la fibra.</p>
+<section class="right">
+  <div class="metrics">
+    <div class="m"><small>Download</small><div class="num" id="rDl">–<i>Mbps</i></div><em id="pDl"></em></div>
+    <div class="m"><small>Upload</small><div class="num" id="rUl">–<i>Mbps</i></div><em id="pUl"></em></div>
+    <div class="m score"><small>Voto</small><div class="num" id="rSc">–<i>/100</i></div><em id="pSc"></em></div>
+    <div class="m"><small>Ping</small><div class="num" id="rPing">–<i>ms</i></div><em>a riposo</em></div>
+    <div class="m"><small>Jitter</small><div class="num" id="rJit">–<i>ms</i></div><em>variabilità</em></div>
+    <div class="m"><small>Sotto carico</small><div class="num" id="rLd">–<i>ms</i></div><em id="pLd">ping mentre scarichi</em></div>
+  </div>
+
+  <div class="card sc">
+    <div class="top"><h2>Per cosa va bene</h2>
+      <label class="contract">Contratto <input id="cDl" type="number" inputmode="numeric" min="1" placeholder="1000" aria-label="Download del contratto in Mbps">/<input id="cUl" type="number" inputmode="numeric" min="1" placeholder="300" aria-label="Upload del contratto in Mbps">Mbps</label></div>
+    <div id="scores"></div>
+  </div>
+
+<style>
+.hc{display:flex;flex-direction:column;min-height:0}
+.hc .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hwrap{overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 6px;text-align:right;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:500;border-top:0;position:sticky;top:0;background:var(--panel)}
+.link{background:none;border:0;color:var(--mut);font:500 13px Inter,sans-serif;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 4px}
+@media(min-width:900px) and (min-height:620px){
+  html,body{height:100%}body{overflow:hidden}
+  .app{height:100vh;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);padding-block:18px}
+  header{grid-column:1/-1}
+  .left{min-height:0;display:flex;flex-direction:column}
+  .dial{flex:1;min-height:0}
+  .fig{flex:1;aspect-ratio:auto;min-height:200px}
+  .right{min-height:0;grid-template-rows:auto auto minmax(0,1fr)}
+}
+@media(min-width:900px) and (max-height:820px){.note{display:none}.row{padding:4px 0}.row small{display:none}.m em{min-height:0}.sc .top{margin-bottom:4px}}
+</style>
+  <div class="card hc">
+    <div class="top"><h2>Ultime misure</h2><button class="link" id="clr">Cancella</button></div>
+    <div class="hwrap"><table><thead><tr><th>Quando</th><th>Ping</th><th>Down</th><th>Up</th><th>Voto</th></tr></thead><tbody id="hist"></tbody></table></div>
+    <p class="note">Il voto è una formula di questa app: pesa download 40%, upload 25%, ping 20%, stabilità sotto carico 15%. Per misure fedeli usa il cavo e chiudi altri download.</p>
+  </div>
+</section>
 </div>
 
 <script>
 {
 const CF='https://speed.cloudflare.com';
 const $=id=>document.getElementById(id);
-const g=$('g'),val=$('val'),phase=$('phase'),go=$('go');
-let MAX=1000;
-const TICKS=[0,10,50,100,250,500,1000];
-const A0=-225,A1=45,cx=200,cy=200,R=165;
-const frac=v=>Math.min(1,Math.sqrt(Math.max(0,v)/MAX));
+const g=$('g'),phase=$('phase'),go=$('go');
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const fmt=v=>v>=100?Math.round(v):v.toFixed(1);
+
+/* ---------- tachimetro ---------- */
+let MAX=1000,shown=0,target=0;
+const A0=135,SW=270,cx=200,cy=192,R=150;
+const frac=v=>clamp(Math.sqrt(Math.max(0,v)/MAX));
 const pt=(a,r)=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
-const arc=(f,r)=>{const a=A0+(A1-A0)*f,[x0,y0]=pt(A0,r),[x1,y1]=pt(a,r);return `M${x0} ${y0}A${r} ${r} 0 ${(a-A0)>180?1:0} 1 ${x1} ${y1}`};
-function draw(v){
-  const ticks=(MAX>1000?[0,50,250,500,1000,2500]:TICKS).map(t=>{const f=frac(t),a=A0+(A1-A0)*f,[x,y]=pt(a,R-34);return `<text x="${x}" y="${y+4}" text-anchor="middle" font-size="13" fill="var(--mut)" font-family="Inter">${t}</text>`}).join('');
-  g.innerHTML=`<path d="${arc(1,R)}" fill="none" stroke="var(--line)" stroke-width="16" stroke-linecap="round"/>`+
-   (v>0?`<path d="${arc(frac(v),R)}" fill="none" stroke="var(--red)" stroke-width="16" stroke-linecap="round"/>`:'')+ticks;
-  val.textContent=v>=100?Math.round(v):v.toFixed(1);
+const arc=(f,r)=>{const a=A0+SW*Math.max(f,0.0001),[x0,y0]=pt(A0,r),[x1,y1]=pt(a,r);return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${SW*f>180?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
+function build(){
+  const ticks=(MAX>1000?[0,50,250,500,1000,1500,2500]:[0,10,50,100,250,500,750,1000]);
+  const t=ticks.map(v=>{const a=A0+SW*frac(v),[x1,y1]=pt(a,R-14),[x2,y2]=pt(a,R-24),[tx,ty]=pt(a,R-42);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="2"/><text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="14" font-weight="500" fill="var(--mut)" font-family="Inter,system-ui,sans-serif">${v}</text>`}).join('');
+  g.innerHTML=`<defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#ff8a5c"/><stop offset="1" stop-color="#e8251a"/></linearGradient>
+  <filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <path d="${arc(1,R)}" fill="none" stroke="var(--line)" stroke-width="18" stroke-linecap="round"/>
+  <path id="pg" d="" fill="none" stroke="url(#gr)" stroke-width="18" stroke-linecap="round" filter="url(#gl)" opacity=".45"/>
+  <path id="pv" d="" fill="none" stroke="url(#gr)" stroke-width="18" stroke-linecap="round"/>${t}
+  <g id="nd"><path d="M${cx} ${cy-5}L${cx+R-30} ${cy}L${cx} ${cy+5}Z" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="11" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="4" fill="var(--red)"/></g>
+  <text id="vt" x="${cx}" y="${cy+78}" text-anchor="middle" font-family="Inter Tight,Inter,system-ui,sans-serif" font-weight="800" font-size="54" fill="var(--ink)" stroke="var(--panel)" stroke-width="8" paint-order="stroke" stroke-linejoin="round">0</text>
+  <text id="ut" x="${cx}" y="${cy+100}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="15" fill="var(--mut)">Mbps</text>`;
+  paint();
 }
-draw(0);
+function paint(){
+  const f=frac(shown),d=shown>0.05?arc(f,R):'';
+  $('pv').setAttribute('d',d);$('pg').setAttribute('d',d);
+  $('nd').setAttribute('transform',`rotate(${A0+SW*f} ${cx} ${cy})`);
+  $('vt').textContent=fmt(shown);
+}
+function loop(){shown=reduce?target:shown+(target-shown)*0.18;if(Math.abs(target-shown)<0.05)shown=target;paint();requestAnimationFrame(loop)}
+build();requestAnimationFrame(loop);
+const setG=v=>{if(v>MAX*0.95&&MAX===1000){MAX=2500;build()}target=v};
+
+/* ---------- grafico dal vivo ---------- */
+const sp=$('sp');let series=[];
+function spark(){
+  const W=sp.clientWidth,H=sp.clientHeight,dpr=devicePixelRatio||1;sp.width=W*dpr;sp.height=H*dpr;
+  const c=sp.getContext('2d');c.scale(dpr,dpr);c.clearRect(0,0,W,H);
+  c.strokeStyle=css('--line');c.lineWidth=1;c.beginPath();c.moveTo(0,H-.5);c.lineTo(W,H-.5);c.stroke();
+  const all=series.flatMap(s=>s.pts),mx=Math.max(10,...all)*1.1,n=40;
+  for(const s of series){
+    if(!s.pts.length)continue;c.beginPath();
+    s.pts.forEach((v,i)=>{const x=i/(n-1)*W,y=H-4-(v/mx)*(H-8);i?c.lineTo(x,y):c.moveTo(x,y)});
+    c.strokeStyle=s.col;c.lineWidth=2.5;c.lineJoin='round';c.stroke();
+    c.lineTo((s.pts.length-1)/(n-1)*W,H);c.lineTo(0,H);c.closePath();c.globalAlpha=.12;c.fillStyle=s.col;c.fill();c.globalAlpha=1;
+  }
+}
+const ro=new ResizeObserver(spark);ro.observe(sp);
+
+/* ---------- misure ---------- */
 const mbps=(b,ms)=>b*8/1e3/ms;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
+try{performance.setResourceTimingBufferSize(500)}catch(e){}
+async function rtt(){
+  const u=CF+'/__down?bytes=0&r='+Math.random(),t=performance.now();
+  await fetch(u,{cache:'no-store'});const t2=performance.now();
+  const e=performance.getEntriesByName(u).pop();try{performance.clearResourceTimings()}catch(x){}
+  return (e&&e.requestStart>0&&e.responseStart>e.requestStart)?e.responseStart-e.requestStart:t2-t;
+}
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
 async function ping(n){
   const arr=[];
-  for(let i=0;i<n;i++){
-    const t=performance.now();
-    await fetch(CF+'/__down?bytes=0&r='+Math.random(),{cache:'no-store'});
-    arr.push(performance.now()-t);
-    phase.textContent='Misuro il ping… '+(i+1)+'/'+n;
-  }
-  arr.shift();
-  const s=[...arr].sort((a,b)=>a-b),med=s[Math.floor(s.length/2)];
-  let j=0;for(let i=1;i<arr.length;i++)j+=Math.abs(arr[i]-arr[i-1]);
-  return {ping:med,jit:j/(arr.length-1)};
+  for(let i=0;i<n;i++){arr.push(await rtt());phase.textContent='Ping… '+(i+1)+' di '+n}
+  arr.shift();let j=0;for(let i=1;i<arr.length;i++)j+=Math.abs(arr[i]-arr[i-1]);
+  return {p:median(arr),j:j/(arr.length-1)};
 }
-
-// misura generica: lancia N flussi paralleli per DUR ms, scarta i primi WARM ms
-async function measure(label,streams,worker){
-  const DUR=10000,WARM=2000;let bytes=0,warmBytes=0,stop=false;const t0=performance.now();
-  const add=n=>{bytes+=n};
-  const jobs=Array.from({length:streams},()=>worker(add,()=>stop));
-  let last=bytes,lt=t0;
+async function measure(label,streams,worker,ser){
+  const DUR=10000,WARM=2000;let bytes=0,warm=0,stop=false;const t0=performance.now();
+  const jobs=Array.from({length:streams},()=>worker(n=>{bytes+=n},()=>stop));
+  let last=0,lt=t0;
   while(performance.now()-t0<DUR){
-    await sleep(250);const now=performance.now();
-    const inst=mbps(bytes-last,now-lt);last=bytes;lt=now;
-    if(inst>MAX*0.95&&MAX===1000){MAX=2500}
-    draw(inst);phase.textContent=label+'… '+Math.ceil((DUR-(now-t0))/1000)+' s';
-    if(now-t0<WARM)warmBytes=bytes;
+    await sleep(250);const now=performance.now(),inst=mbps(bytes-last,now-lt);last=bytes;lt=now;
+    setG(inst);ser.pts.push(inst);if(ser.pts.length>40)ser.pts.shift();spark();
+    phase.textContent=label+' in corso… '+Math.ceil((DUR-(now-t0))/1000)+' s';
+    if(now-t0<WARM)warm=bytes;
   }
-  stop=true;const res=mbps(bytes-warmBytes,DUR-WARM);
-  await Promise.race([Promise.allSettled(jobs),sleep(1500)]);
-  return res;
+  stop=true;await Promise.race([Promise.allSettled(jobs),sleep(1500)]);
+  return mbps(bytes-warm,DUR-WARM);
 }
 const dlWorker=async(add,stopped)=>{
   while(!stopped()){
     const ctl=new AbortController();
-    try{
-      const r=await fetch(CF+'/__down?bytes=50000000&r='+Math.random(),{cache:'no-store',signal:ctl.signal});
+    try{const r=await fetch(CF+'/__down?bytes=50000000&r='+Math.random(),{cache:'no-store',signal:ctl.signal});
       const rd=r.body.getReader();
       for(;;){const {done,value}=await rd.read();if(done)break;add(value.length);if(stopped()){ctl.abort();break}}
     }catch(e){if(stopped())return;await sleep(200)}
@@ -150,27 +231,77 @@ const ulWorker=(add,stopped)=>new Promise(done=>{
   };one();
 });
 
-async function run(){
-  go.disabled=true;MAX=1000;['rPing','rJit','rDl','rUl'].forEach(i=>$(i).textContent='–');
-  try{
-    fetch(CF+'/meta').then(r=>r.json()).then(m=>{$('info').textContent=[m.asOrganization&&'Operatore: '+m.asOrganization,m.city&&'Server: '+m.city+(m.colo?' ('+m.colo+')':'')].filter(Boolean).join(' · ')}).catch(()=>{});
-    const p=await ping(21);$('rPing').textContent=Math.round(p.ping);$('rJit').textContent=p.jit.toFixed(1);
-    const dl=await measure('Download',6,dlWorker);$('rDl').textContent=dl.toFixed(dl>=100?0:1);draw(dl);
-    const ul=await measure('Upload',4,ulWorker);$('rUl').textContent=ul.toFixed(ul>=100?0:1);draw(ul);
-    phase.textContent='Fatto: ↓ '+Math.round(dl)+' / ↑ '+Math.round(ul)+' Mbps';
-    save({t:Date.now(),p:Math.round(p.ping),d:Math.round(dl),u:Math.round(ul)});
-  }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Origine pagina: '+location.protocol}
-  go.disabled=false;go.textContent='Ripeti test';
+/* ---------- punteggi ---------- */
+const LV=['Scarso','Sufficiente','Buono','Ottimo'];
+function grades(r){
+  const {d,u,p,j,l}=r;
+  return [
+    ['Streaming 4K','Netflix, YouTube, più TV insieme',d>=100?3:d>=25?2:d>=10?1:0],
+    ['Gaming online','conta il ping, non i Mbps',(p<20&&j<5&&l<60)?3:(p<40&&j<10&&l<120)?2:(p<80&&j<30)?1:0],
+    ['Videochiamate','Zoom, Teams, FaceTime',(d>=10&&u>=5&&p<50&&j<15)?3:(d>=5&&u>=3&&p<100&&j<30)?2:u>=1?1:0],
+    ['Cloud e backup','invio di file grandi',u>=100?3:u>=30?2:u>=10?1:0]];
 }
-const KEY='testfibra.hist';
-const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return []}};
-function save(r){const h=[r,...load()].slice(0,20);try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}show(h)}
-function show(h=load()){
-  $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td></tr>`}).join(''):'<tr><td class="empty" colspan="4">Nessuna misura ancora</td></tr>';
+function score(r){
+  const lg=(v,m)=>clamp(Math.log10(1+v)/Math.log10(1+m));
+  return Math.round(100*(0.4*lg(r.d,1000)+0.25*lg(r.u,500)+0.2*clamp((100-r.p)/90)+0.15*clamp((200-Math.max(0,r.l-r.p))/190)));
+}
+const letter=s=>s>=90?'A+':s>=80?'A':s>=65?'B':s>=50?'C':s>=35?'D':'E';
+function showScores(r){
+  $('scores').innerHTML=(r?grades(r):grades({d:0,u:0,p:999,j:999,l:999}).map(x=>[x[0],x[1],-1])).map(([n,s,v])=>
+    `<div class="row"><div><b>${n}</b><small>${s}</small></div><div class="bar">${[0,1,2,3].map(i=>`<i style="${i<=v?'background:var(--g'+v+')':''}"></i>`).join('')}</div><div class="lvl" style="color:${v<0?'var(--mut)':'var(--g'+v+')'}">${v<0?'–':LV[v]}</div></div>`).join('');
+}
+showScores(null);
+
+/* ---------- contratto e storico ---------- */
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const C=store.get('testfibra.contract',{});
+if(C.d)$('cDl').value=C.d;if(C.u)$('cUl').value=C.u;
+let lastR=null;
+function pct(){
+  const cd=+$('cDl').value,cu=+$('cUl').value;store.set('testfibra.contract',{d:cd||0,u:cu||0});
+  $('pDl').textContent=lastR&&cd?Math.round(lastR.d/cd*100)+'% del contratto':'';
+  $('pUl').textContent=lastR&&cu?Math.round(lastR.u/cu*100)+'% del contratto':'';
+}
+$('cDl').addEventListener('input',pct);$('cUl').addEventListener('input',pct);
+const HK='testfibra.hist';
+function show(){
+  const h=store.get(HK,[]);
+  $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);
+    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
+    :'<tr><td colspan="5" style="text-align:left;color:var(--mut)">Nessuna misura ancora</td></tr>';
 }
 show();
+$('clr').addEventListener('click',()=>{store.set(HK,[]);show()});
+
+/* ---------- esecuzione ---------- */
+const step=i=>[0,1,2].forEach(k=>{$('s'+k).className=k<i?'ok':k===i?'on':''});
+const put=(id,v,u)=>{$(id).innerHTML=v+'<i>'+u+'</i>'};
+async function run(){
+  go.disabled=true;go.textContent='Test in corso…';MAX=1000;build();target=0;series=[];spark();lastR=null;
+  ['rDl','rUl','rPing','rJit','rLd'].forEach(i=>put(i,'–',i==='rDl'||i==='rUl'?'Mbps':'ms'));put('rSc','–','/100');
+  $('pSc').textContent='';$('pLd').textContent='ping mentre scarichi';showScores(null);pct();
+  fetch(CF+'/meta').then(r=>r.json()).then(m=>{
+    $('info').textContent=[m.asOrganization&&'Operatore: '+m.asOrganization,m.city&&'Server: '+m.city+(m.colo?' ('+m.colo+')':'')].filter(Boolean).join(' · ')}).catch(()=>{});
+  try{
+    step(0);const p=await ping(21);put('rPing',Math.round(p.p),'ms');put('rJit',p.j.toFixed(1),'ms');
+    step(1);const sd={col:css('--red'),pts:[]};series.push(sd);
+    const ld=[];let lstop=false;
+    const lj=(async()=>{await sleep(2000);while(!lstop){try{ld.push(await rtt())}catch(e){}await sleep(300)}})();
+    const d=await measure('Download',6,dlWorker,sd);lstop=true;await lj;
+    const l=ld.length?median(ld):p.p;
+    put('rDl',fmt(d),'Mbps');put('rLd',Math.round(l),'ms');$('pLd').textContent='+'+Math.max(0,Math.round(l-p.p))+' ms rispetto a riposo';
+    step(2);target=0;const su={col:css('--ink'),pts:[]};series.push(su);
+    const u=await measure('Upload',4,ulWorker,su);put('rUl',fmt(u),'Mbps');target=d;
+    step(3);
+    lastR={d,u,p:p.p,j:p.j,l};const s=score(lastR);
+    put('rSc',s,'/100');$('pSc').textContent='classe '+letter(s);showScores(lastR);pct();
+    phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s;
+    const h=[{t:Date.now(),p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
+    store.set(HK,h);show();
+  }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Apri la pagina in Safari o Chrome, non in anteprima.'}
+  go.disabled=false;go.textContent='Ripeti test';
+}
 go.addEventListener('click',run);
-$('clr').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}show([])});
 }
 </script>
 </body>
