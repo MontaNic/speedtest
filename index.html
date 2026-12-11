@@ -116,6 +116,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
     <li>Il ping è misurato via web, quindi può risultare qualche ms più alto delle app native.</li>
     <li>Lo storico resta solo in questo browser: non viene inviato da nessuna parte.</li>
   </ul>
+  <p class="hint">Versione 6 · 11/12/2026</p>
 </dialog>
 <dialog id="wiz" aria-labelledby="zT">
   <div class="hd"><h2 id="zT">Confronta con il tuo contratto</h2><button type="button" class="x" id="zX" aria-label="Chiudi">✕</button></div>
@@ -237,7 +238,7 @@ th{font-size:13px;color:var(--mut);font-weight:500;border-top:0;position:sticky;
   <div class="card hc">
     <div class="top"><h2>Ultime misure</h2><button class="link" id="clr">Cancella</button></div>
     <div class="hwrap"><table><thead><tr><th>Quando</th><th>Rete</th><th>Ping</th><th>Down</th><th>Up</th><th>Voto</th></tr></thead><tbody id="hist"></tbody></table></div>
-    <p class="note">Il voto è una formula di questa app: pesa download 40%, upload 25%, ping 20%, stabilità sotto carico 15%. Per misure fedeli usa il cavo e chiudi altri download.</p>
+    <p class="note"><b>Versione 6</b> (11/12) · Il voto è una formula di questa app: pesa download 40%, upload 25%, ping 20%, stabilità sotto carico 15%. Per misure fedeli usa il cavo e chiudi altri download.</p>
   </div>
 </section>
 </div>
@@ -506,7 +507,7 @@ async function run(){
     phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s+' · dati usati '+(used>=1e9?(used/1e9).toFixed(2).replace('.',',')+' GB':Math.round(used/1e6)+' MB');
     const h=[{t:Date.now(),n:NET,r:k?1:0,p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
     store.set(HK,h);show();places();$('wIn').value=store.get('testfibra.place.'+NET,'');h[0].w=$('wIn').value;store.set(HK,h);show();$('where').hidden=false;
-    if(NET==='fibra'&&!getC().d&&!store.get('testfibra.wizNo',0)&&!wizShown){wizShown=true;setTimeout(()=>openWiz(1),800)}
+    if(NET==='fibra'&&!(getC().d&&getC().tech)&&!store.get('testfibra.wizNo',0)&&!wizShown){wizShown=true;setTimeout(()=>openWiz(1),800)}
     else if(wiz.open)verdict();
   }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Apri la pagina in Safari o Chrome, non in anteprima.'}
   go.disabled=false;go.textContent='Ripeti test';document.querySelectorAll('.net button').forEach(b=>b.disabled=false);
