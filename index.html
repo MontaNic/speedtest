@@ -29,6 +29,13 @@ h1,h2,.num,button{font-family:"Inter Tight",Inter,sans-serif}
 .app{max-width:1280px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) calc(28px + env(safe-area-inset-bottom));display:grid;gap:12px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
 header h1{font-size:clamp(28px,5vw,36px);line-height:1.05;margin:0;font-weight:800}
+.tt{display:flex;align-items:center;gap:10px}
+.q{width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);font:800 18px "Inter Tight",sans-serif;cursor:pointer;flex:none}
+dialog{width:min(680px,calc(100vw - 24px));max-height:88vh;border:0;border-radius:18px;padding:20px 22px 24px;background:var(--panel);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog .hd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-20px;background:var(--panel);padding:4px 0 8px;margin-top:-4px}
+dialog h2{font-size:24px;margin:0}dialog h3{font-size:16px;margin:18px 0 4px}dialog p,dialog li{font-size:15px;line-height:1.5}dialog ul{padding-left:20px;margin:4px 0}dialog li{margin:3px 0}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
 header p{margin:0;color:var(--mut);font-size:14px}
 .left,.right{display:grid;gap:12px;align-content:start}
 .dial{display:flex;flex-direction:column;gap:10px}
@@ -43,6 +50,10 @@ header p{margin:0;color:var(--mut);font-size:14px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .spark canvas{position:absolute;inset:22px 0 0 0;height:calc(100% - 22px)!important;width:100%;height:100%}
 .phase{text-align:center;font-size:14px;color:var(--mut);min-height:1.5em}
+.warn{border:2px solid var(--g1);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--g1) 10%,var(--panel))}
+.warn b{display:block;font-size:15px}.warn p{margin:4px 0 10px;font-size:14px;color:var(--mut)}
+.wb{display:flex;flex-wrap:wrap;gap:8px}.wb button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+#wRe{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .net{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:13px;color:var(--mut)}
 .net span{margin-right:4px}
 .net button{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
@@ -53,14 +64,59 @@ header p{margin:0;color:var(--mut);font-size:14px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <div class="app">
-<header><h1>Test velocità</h1><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
+<header><div class="tt"><h1>Test velocità</h1><button type="button" class="q" id="hQ" aria-label="Informazioni e consumi">?</button></div><p id="info">Server Cloudflare più vicino · nessun dato inviato a terzi</p></header>
 
+<dialog id="help" aria-labelledby="hT">
+  <div class="hd"><h2 id="hT">Come funziona</h2><button type="button" class="x" id="hX" aria-label="Chiudi">✕</button></div>
+  <h3>Cosa fa il test</h3>
+  <p>Si collega al server Cloudflare più vicino e misura in quest'ordine: <b>ping</b> (20 prove), <b>download</b> per 10 secondi con 6 connessioni in parallelo, <b>upload</b> per 10 secondi con 4 connessioni. I primi 2 secondi di ogni fase vengono scartati perché la linea sta ancora "accelerando".</p>
+  <h3>Cosa significano i valori</h3>
+  <ul>
+    <li><b>Download / Upload</b>: velocità in ricezione e in invio, in Mbps.</li>
+    <li><b>Ping</b>: tempo di andata e ritorno verso il server, a linea scarica. Sotto 20 ms è ottimo.</li>
+    <li><b>Jitter</b>: quanto varia il ping da una prova all'altra. Basso = linea stabile.</li>
+    <li><b>Sotto carico</b>: il ping misurato mentre scarichi. Se sale di molto (oltre 100 ms) il router fa "coda": è il motivo per cui le videochiamate scattano quando qualcuno scarica.</li>
+    <li><b>Voto</b>: formula di questa app, non uno standard. Pesa download 40% (scala fino a 1000 Mbps), upload 25% (fino a 500), ping 20%, aumento del ping sotto carico 15%. Classi: A+ da 90, A da 80, B da 65, C da 50, D da 35.</li>
+  </ul>
+  <h3>Soglie dei giudizi</h3>
+  <ul>
+    <li><b>Streaming 4K</b>: Ottimo da 100 Mbps, Buono da 25, Sufficiente da 10.</li>
+    <li><b>Gaming</b>: Ottimo con ping &lt; 20, jitter &lt; 5, sotto carico &lt; 60 ms. Buono con &lt; 40 / 10 / 120 ms.</li>
+    <li><b>Videochiamate</b>: Ottimo con download ≥ 10, upload ≥ 5 Mbps, ping &lt; 50, jitter &lt; 15 ms.</li>
+    <li><b>Cloud e backup</b>: Ottimo da 100 Mbps in upload, Buono da 30, Sufficiente da 10.</li>
+  </ul>
+  <h3>Quanti dati consuma</h3>
+  <p>Dipende dalla velocità: più la linea è veloce, più dati passano in 10 secondi. Regola pratica: <b>MB consumati ≈ (download + upload in Mbps) × 1,25</b>.</p>
+  <ul>
+    <li>Fibra 1000/300: circa 1,6 GB per test.</li>
+    <li>5G veloce (300/50): circa 450 MB.</li>
+    <li>4G (50/10): circa 75 MB.</li>
+  </ul>
+  <p>A fine test vedi il consumo reale. Sulla fibra non conta; in 5G con pochi giga, attenzione.</p>
+  <h3>Per misure affidabili</h3>
+  <ul>
+    <li>In casa usa il <b>cavo</b>: in Wi‑Fi spesso il limite è il router, non la fibra.</li>
+    <li>Disattiva <b>Relay privato di iCloud</b> e le <b>VPN</b>: l'app ti avvisa se li rileva.</li>
+    <li>In 5G disattiva <b>Risparmio dati</b> (Impostazioni → Cellulare → Opzioni dati cellulare).</li>
+    <li>Chiudi download, aggiornamenti e streaming su altri dispositivi.</li>
+    <li>Ripeti il test 2–3 volte: conta la media, non il singolo valore.</li>
+  </ul>
+  <h3>Limiti</h3>
+  <ul>
+    <li>Su iPhone, Safari in Wi‑Fi raramente supera 400–600 Mbps anche con fibra da 1 Gbps.</li>
+    <li>Su iPhone il tipo di rete (fibra o 5G) va scelto a mano: Safari non lo comunica alle pagine.</li>
+    <li>Il ping è misurato via web, quindi può risultare qualche ms più alto delle app native.</li>
+    <li>Lo storico resta solo in questo browser: non viene inviato da nessuna parte.</li>
+  </ul>
+</dialog>
 <section class="left">
   <div class="card dial">
     <div class="fig"><svg id="g" viewBox="0 0 400 300" role="img" aria-label="Tachimetro velocità"></svg></div>
     <div class="steps"><span id="s0">Ping</span><span id="s1">Download</span><span id="s2">Upload</span></div>
     <div class="spark"><span class="sl"><span>Velocità nel tempo</span><span><i class="dot" style="background:var(--dl)"></i>Download</span><span><i class="dot" style="background:var(--ul)"></i>Upload</span></span><canvas id="sp"></canvas></div>
     <div class="phase" id="phase">Premi il pulsante per iniziare (circa 25 secondi)</div>
+    <div class="warn" id="warn" hidden role="alert"><b id="wT"></b><p id="wP"></p>
+      <div class="wb"><button type="button" id="wRe">Ho disattivato, ricontrolla</button><button type="button" id="wGo">Misura comunque</button></div></div>
     <div class="net" role="radiogroup" aria-label="Tipo di connessione"><span>Stai misurando</span>
       <button type="button" data-n="fibra" role="radio">Fibra / Wi‑Fi</button><button type="button" data-n="mobile" role="radio">5G / 4G</button><button type="button" data-n="altro" role="radio">Altro</button></div>
     <button id="go">Avvia test</button>
@@ -209,7 +265,7 @@ async function ping(n){
 }
 async function measure(label,streams,worker,ser){
   const DUR=10000,WARM=2000;let bytes=0,warm=0,stop=false;const t0=performance.now();
-  const jobs=Array.from({length:streams},()=>worker(n=>{bytes+=n},()=>stop));
+  const jobs=Array.from({length:streams},()=>worker(n=>{bytes+=n;used+=n},()=>stop));
   let last=0,lt=t0;
   while(performance.now()-t0<DUR){
     await sleep(250);const now=performance.now(),inst=mbps(bytes-last,now-lt);last=bytes;lt=now;
@@ -281,7 +337,7 @@ const HK='testfibra.hist';
 function show(){
   const h=store.get(HK,[]);
   $('hist').innerHTML=h.length?h.map(r=>{const d=new Date(r.t);
-    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${NL[r.n]||'Fibra'}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
+    return `<tr><td>${d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}</td><td>${NL[r.n]||'Fibra'}${r.r?' ⚠︎':''}</td><td>${Number(r.p)} ms</td><td>${Number(r.d)}</td><td>${Number(r.u)}</td><td>${r.s!=null?Number(r.s):'–'}</td></tr>`}).join('')
     :'<tr><td colspan="6" style="text-align:left;color:var(--mut)">Nessuna misura ancora</td></tr>';
 }
 setNet(NET);
@@ -289,16 +345,42 @@ show();
 $('clr').addEventListener('click',()=>{store.set(HK,[]);show()});
 
 /* ---------- esecuzione ---------- */
+/* ---------- relay / vpn ---------- */
+const RELAY=/cloudflare|apple|akamai|fastly/i,VPN=/m247|datacamp|digitalocean|ovh|hetzner|amazon|google|microsoft|linode|akamai connected|vultr|leaseweb|choopa|nord|proton|mullvad|surfshark|express|private internet/i;
+let lastMeta=null,ignored=false;
+async function meta(){
+  try{const m=await (await fetch(CF+'/meta?r='+Math.random(),{cache:'no-store'})).json();lastMeta=m;
+    const org=String(m.asOrganization||''),k=viaRelay(m);
+    const srv=m.colo&&typeof m.colo==='object'?(m.colo.city||'')+(m.colo.iata?' ('+m.colo.iata+')':''):String(m.colo||'');
+    $('info').textContent=[k?'Operatore non rilevabile ('+org+')':org&&'Operatore: '+org,srv&&'Server: '+srv].filter(Boolean).join(' · ');
+    return m}catch(e){return null}
+}
+function viaRelay(m){const o=String(m&&m.asOrganization||'');return RELAY.test(o)?'relay':VPN.test(o)?'vpn':''}
+function warn(k,blocking){
+  const org=String(lastMeta&&lastMeta.asOrganization||'');
+  $('wT').textContent=k==='relay'?'Relay privato di iCloud attivo':'Sembra attiva una VPN';
+  $('wP').textContent=(k==='relay'?'Il traffico passa dai server di '+org+', non direttamente dal tuo operatore. Disattivalo da Impostazioni → il tuo nome → iCloud → Relay privato (su Mac: Impostazioni di Sistema → il tuo nome → iCloud).':'Il traffico esce da '+org+' invece che dal tuo operatore. Disattiva la VPN.')+' Altrimenti ping e velocità risulteranno peggiori del reale.';
+  $('wGo').textContent=blocking?'Misura comunque':'Ignora';
+  $('warn').hidden=false;
+  return new Promise(res=>{
+    $('wRe').onclick=async()=>{$('wRe').textContent='Controllo…';const nk=viaRelay(await meta());$('wRe').textContent='Ho disattivato, ricontrolla';
+      if(!nk){$('warn').hidden=true;res()}else{$('wT').textContent='Ancora attivo: '+$('wT').textContent.replace(/^Ancora attivo: /,'')}};
+    $('wGo').onclick=()=>{ignored=true;$('warn').hidden=true;res()};
+  });
+}
+meta().then(m=>{const k=viaRelay(m);if(k)warn(k,false)});
+$('hQ').addEventListener('click',()=>{const d=$('help');d.showModal?d.showModal():d.setAttribute('open','')});
+$('hX').addEventListener('click',()=>$('help').close());
+$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').close()});
+let used=0;
 const step=i=>[0,1,2].forEach(k=>{$('s'+k).className=k<i?'ok':k===i?'on':''});
 const put=(id,v,u)=>{$(id).innerHTML=v+'<i>'+u+'</i>'};
 async function run(){
-  go.disabled=true;go.textContent='Test in corso…';document.querySelectorAll('.net button').forEach(b=>b.disabled=true);MAX=1000;build();target=0;series=[];spark();lastR=null;
+  go.disabled=true;used=0;go.textContent='Test in corso…';document.querySelectorAll('.net button').forEach(b=>b.disabled=true);MAX=1000;build();target=0;series=[];spark();lastR=null;
   ['rDl','rUl','rPing','rJit','rLd'].forEach(i=>put(i,'–',i==='rDl'||i==='rUl'?'Mbps':'ms'));put('rSc','–','/100');
   $('pSc').textContent='';$('pLd').textContent='ping mentre scarichi';showScores(null);pct();
-  fetch(CF+'/meta').then(r=>r.json()).then(m=>{
-    const org=String(m.asOrganization||''),relay=/cloudflare|apple|akamai|fastly/i.test(org);
-    const srv=m.colo&&typeof m.colo==='object'?(m.colo.city||'')+(m.colo.iata?' ('+m.colo.iata+')':''):String(m.colo||'');
-    $('info').textContent=[relay?'Operatore non rilevabile: passi da Relay privato iCloud o VPN ('+org+')':org&&'Operatore: '+org,srv&&'Server: '+srv].filter(Boolean).join(' · ')}).catch(()=>{});
+  let k=viaRelay(await meta());
+  if(k&&!ignored){phase.textContent='In attesa: c\'è un Relay privato o una VPN attiva';await warn(k,true);k=viaRelay(lastMeta)}
   try{
     step(0);const p=await ping(21);put('rPing',Math.round(p.p),'ms');put('rJit',p.j.toFixed(1),'ms');
     step(1);const sd={col:'--dl',pts:[]};series.push(sd);
@@ -312,8 +394,8 @@ async function run(){
     step(3);
     lastR={d,u,p:p.p,j:p.j,l};const s=score(lastR);
     put('rSc',s,'/100');$('pSc').textContent='classe '+letter(s);showScores(lastR);pct();
-    phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s;
-    const h=[{t:Date.now(),n:NET,p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
+    phase.textContent='Fatto: ↓ '+fmt(d)+' · ↑ '+fmt(u)+' Mbps · voto '+s+' · dati usati '+(used>=1e9?(used/1e9).toFixed(2).replace('.',',')+' GB':Math.round(used/1e6)+' MB');
+    const h=[{t:Date.now(),n:NET,r:k?1:0,p:Math.round(p.p),d:Math.round(d),u:Math.round(u),l:Math.round(l),s},...store.get(HK,[])].slice(0,30);
     store.set(HK,h);show();
   }catch(e){phase.textContent='Errore di rete ('+(e&&e.message||e)+'). Apri la pagina in Safari o Chrome, non in anteprima.'}
   go.disabled=false;go.textContent='Ripeti test';document.querySelectorAll('.net button').forEach(b=>b.disabled=false);
